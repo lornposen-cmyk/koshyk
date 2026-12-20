@@ -27,8 +27,8 @@ button{cursor:pointer;border:0;background:none}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
 
 /* header */
-header{position:relative;padding:22px 0 18px;overflow:hidden}
-.blob{position:absolute;right:-60px;top:-70px;width:230px;height:230px;border-radius:50%;
+header{position:relative;padding:22px 0 18px}
+.blob{position:fixed;z-index:-1;pointer-events:none;right:-70px;top:calc(env(safe-area-inset-top) - 80px);width:230px;height:230px;border-radius:50%;
  background:radial-gradient(circle at 35% 35%,var(--pink2),var(--pink) 45%,transparent 70%);filter:blur(8px);opacity:.55;animation:float 9s ease-in-out infinite}
 @keyframes float{50%{transform:translate(-24px,18px) scale(1.08)}}
 h1{position:relative;font:800 44px/1.05 Unbounded,sans-serif;margin:0;letter-spacing:-.02em}
@@ -119,11 +119,16 @@ li.out{animation:out .3s ease-in forwards}
 .note{color:var(--mute);font-size:13px;margin:18px 4px}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:#f8eaf2;color:#0a0a0c;border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;font-weight:800;transition:transform .35s cubic-bezier(.3,1.4,.5,1);z-index:9;max-width:calc(100% - 32px)}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 40px + env(safe-area-inset-bottom)));opacity:0;visibility:hidden;background:#f8eaf2;color:#0a0a0c;border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;font-weight:800;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s,visibility 0s .35s;z-index:9;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s}
 .toast button{background:var(--pink);border-radius:999px;padding:0 14px;height:36px;font-weight:800}
 .spark{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--pink);pointer-events:none;z-index:10;animation:sp .7s ease-out forwards}
 @keyframes sp{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+.dict{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--pink);border-radius:16px;padding:10px 14px;margin:10px 0 0;font-weight:600;font-size:15px;animation:pop .4s both}
+.dict .k{flex:none;width:34px;height:34px;border-radius:9px;background:#2c2a30;display:grid;place-items:center;color:var(--pink2);animation:tap 1.2s ease-in-out infinite}
+.dict .k svg{width:18px;height:18px}
+@keyframes tap{50%{transform:translateY(4px);box-shadow:0 0 0 4px #ff3d9a55}}
+.composer.vo{border-color:var(--pink);box-shadow:0 0 0 4px #ff3d9a33,0 10px 40px -10px var(--pink)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -137,12 +142,13 @@ li.out{animation:out .3s ease-in forwards}
  </header>
 
  <form class="composer" id="form">
-  <textarea id="txt" rows="1" placeholder="Напиши або натисни мікрофон…" aria-label="Що купити"></textarea>
+  <textarea id="txt" rows="1" placeholder="Що купити?" enterkeyhint="done" aria-label="Що купити"></textarea>
   <div class="btns">
    <button type="button" class="mic" id="mic" aria-label="Говорити"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6.5-3.5a1 1 0 1 0-2 0 4.5 4.5 0 0 1-9 0 1 1 0 1 0-2 0 6.5 6.5 0 0 0 5.5 6.42V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.08a6.5 6.5 0 0 0 5.5-6.42Z"/></svg></button>
    <button type="submit" class="add" aria-label="Додати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
  </form>
+ <p class="dict" id="dict" hidden><span class="k"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6.5-3.5a1 1 0 1 0-2 0 4.5 4.5 0 0 1-9 0 1 1 0 1 0-2 0 6.5 6.5 0 0 0 5.5 6.42V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.08a6.5 6.5 0 0 0 5.5-6.42Z"/></svg></span><span>Тепер натисни мікрофон <b>внизу клавіатури</b> і говори. Потім — «Готово».</span></p>
  <p class="live" id="live" hidden></p>
  <p class="hint" id="hint">Наприклад: <q>купити моркву, можливо, і чай для сну, терміново</q></p>
 
@@ -355,17 +361,24 @@ function setView(v){view=v;$('tabs').classList.toggle('r',v=='cmp');$('tList').s
 $('tList').onclick=()=>setView('list');$('tCmp').onclick=()=>setView('cmp');
 
 /* ---------- голос ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard='';
+// На iPhone вбудоване розпізнавання в застосунку з робочого столу не працює,
+// тому мікрофон відкриває клавіатуру з системною диктовкою iOS.
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const SR=!IOS&&(window.SpeechRecognition||window.webkitSpeechRecognition);let rec=null,heard='',vo=false;
+function voiceOn(){vo=true;$('form').classList.add('vo');$('mic').classList.add('on');$('dict').hidden=false;$('hint').hidden=true;$('txt').placeholder='Говори…';$('txt').focus()}
+function voiceOff(){vo=false;$('form').classList.remove('vo');$('mic').classList.remove('on');$('dict').hidden=true;$('hint').hidden=false;$('txt').placeholder='Що купити?'}
+$('txt').addEventListener('blur',()=>{if(!vo)return;setTimeout(()=>{const v=$('txt').value.trim();voiceOff();if(v){add(v,$('mic'));$('txt').value='';grow()}},150)});
+$('mic').addEventListener('pointerdown',e=>{if(vo)e.preventDefault()}); // не знімати фокус
 $('mic').addEventListener('click',()=>{
+ if(!SR){if(vo){$('txt').blur();return}voiceOn();return}
  if(rec){rec.stop();return}
- if(!SR){$('txt').focus();toast('Натисни 🎤 на клавіатурі iPhone і говори');return}
  try{
   rec=new SR();rec.lang='uk-UA';rec.interimResults=true;rec.continuous=true;heard='';
   rec.onresult=e=>{let fin='',tmp='';for(const r of e.results)(r.isFinal?(fin+=r[0].transcript+' '):(tmp+=r[0].transcript));heard=fin;$('live').hidden=false;$('live').textContent='«'+(fin+tmp).trim()+'»'};
-  rec.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){$('txt').focus();toast('Мікрофон недоступний — скористайся 🎤 на клавіатурі')}};
-  rec.onend=()=>{$('mic').classList.remove('on');const t=(heard||$('live').textContent.replace(/[«»]/g,'')).trim();$('live').hidden=true;rec=null;if(t)add(t,$('mic'))};
+  rec.onerror=()=>{};
+  rec.onend=()=>{$('mic').classList.remove('on');const t=(heard||$('live').textContent.replace(/[«»]|Слухаю…/g,'')).trim();$('live').hidden=true;rec=null;if(t)add(t,$('mic'))};
   rec.start();$('mic').classList.add('on');$('live').hidden=false;$('live').textContent='Слухаю…';
- }catch(err){rec=null;$('txt').focus();toast('Натисни 🎤 на клавіатурі iPhone і говори')}
+ }catch(err){rec=null;voiceOn()}
 });
 
 render();
