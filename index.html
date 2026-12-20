@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кошик</title>
+<meta name="claude:search" content="Кошик — чорно-рожевий список покупок для iPhone з голосовим і текстовим введенням. Позначки на кшталт «терміново» чи «можливо» виділяються окремо, а вкладка «Де дешевше» порівнює орієнтовні ціни в Biedronka, Lidl, Kaufland, Auchan, Carrefour і Dino. Схоже на shopping list або grocery list застосунок.">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Кошик">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0c;--card:#16151a;--line:#2a2730;--ink:#fbf4f8;--mute:#a79aa5;--pink:#ff3d9a;--pink2:#ff8cc6;--soft:#3a1028}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--pink2);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
+
+/* header */
+header{position:relative;padding:22px 0 18px;overflow:hidden}
+.blob{position:absolute;right:-60px;top:-70px;width:230px;height:230px;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,var(--pink2),var(--pink) 45%,transparent 70%);filter:blur(8px);opacity:.55;animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-24px,18px) scale(1.08)}}
+h1{position:relative;font:800 44px/1.05 Unbounded,sans-serif;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--pink)}
+.sub{position:relative;color:var(--mute);margin:6px 0 0;font-size:15px}
+.sub b{color:var(--pink2)}
+
+/* composer */
+.composer:focus-within{border-color:var(--pink)}
+.composer{position:relative;transition:border-color .3s;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;
+ box-shadow:0 10px 40px -18px var(--pink)}
+textarea{width:100%;resize:none;border:0;background:none;outline:none!important;font-size:17px;min-height:48px;max-height:140px;padding:10px 6px}
+textarea::placeholder{color:#6f6570}
+.btns{display:flex;gap:8px}
+.mic,.add{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;position:relative;transition:transform .2s}
+.mic{background:var(--pink);color:#0a0a0c}
+.add{background:#24212a;color:var(--pink2)}
+.mic:active,.add:active{transform:scale(.9)}
+.mic svg,.add svg{width:24px;height:24px}
+.mic.on::before,.mic.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--pink);animation:ring 1.4s ease-out infinite}
+.mic.on::after{animation-delay:.7s}
+@keyframes ring{to{transform:scale(1.9);opacity:0}}
+.hint{color:var(--mute);font-size:13px;margin:10px 4px 0}
+.hint q{color:var(--pink2)}
+.live{min-height:0;color:var(--pink2);font-size:15px;margin:8px 4px 0;font-style:italic}
+
+/* tabs */
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin:22px 0 16px;position:relative}
+.tabs button{flex:1;height:44px;border-radius:999px;font-weight:800;color:var(--mute);position:relative;z-index:1;transition:color .3s}
+.tabs button[aria-selected=true]{color:#0a0a0c}
+.pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 8px);border-radius:999px;background:var(--pink);transition:transform .35s cubic-bezier(.5,1.6,.4,1)}
+.tabs.r .pill{transform:translateX(calc(100% + 6px))}
+
+/* list */
+.sec{font:600 13px Unbounded,sans-serif;color:var(--mute);margin:22px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec button{color:var(--pink2);font:600 13px Manrope,sans-serif;min-height:44px;padding:0 4px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.it{background:var(--card);border:1px solid var(--line);border-radius:18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px 6px 6px 4px;
+ animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+li.urg{border-color:var(--pink);background:linear-gradient(90deg,var(--soft),var(--card) 70%);box-shadow:0 0 0 0 var(--pink);animation:pop .45s cubic-bezier(.3,1.5,.5,1) both,glow 2.4s ease-in-out .5s infinite}
+@keyframes glow{50%{box-shadow:0 0 22px -6px var(--pink)}}
+li.maybe .nm{opacity:.75}
+.chk{width:44px;height:44px;display:grid;place-items:center}
+.chk i{width:26px;height:26px;border-radius:50%;border:2px solid var(--pink);display:grid;place-items:center;transition:background .25s}
+.chk svg{width:15px;height:15px;stroke:#0a0a0c;stroke-width:3.5;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .05s}
+li.done .chk i{background:var(--pink)}
+li.done .chk svg{stroke-dashoffset:0}
+.nm{font-weight:800;font-size:17px;line-height:1.25;overflow-wrap:anywhere;position:relative;display:inline}
+li.done .nm{color:var(--mute)}
+.nm::after{content:"";position:absolute;left:0;top:55%;height:2px;width:0;background:var(--pink);transition:width .35s}
+li.done .nm::after{width:100%}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center}
+.tag{font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:#25222b;color:var(--pink2)}
+.tag.u{background:var(--pink);color:#0a0a0c}
+.best{font-size:13px;color:var(--mute)}
+.best b{color:var(--ink)}
+.del{width:44px;height:44px;border-radius:50%;color:#6f6570;display:grid;place-items:center}
+.del svg{width:18px;height:18px}
+.empty{text-align:center;color:var(--mute);padding:36px 10px}
+.empty .bag{width:86px;height:86px;margin:0 auto 12px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+li.out{animation:out .3s ease-in forwards}
+@keyframes out{to{opacity:0;transform:translateX(60px) scale(.9)}}
+
+/* compare */
+.hero{background:var(--pink);color:#0a0a0c;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.hero small{font-weight:800;opacity:.75}
+.hero .big{font:800 34px/1.05 Unbounded,sans-serif;margin:4px 0}
+.hero p{margin:6px 0 0;font-weight:600}
+.hero::after{content:"";position:absolute;right:-40px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:#0a0a0c;opacity:.12}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:14px;background:#211e25;border-radius:999px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:999px;background:#4b3b47;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar.win .t i{background:linear-gradient(90deg,var(--pink),var(--pink2))}
+.bar.win{font-weight:800;color:var(--pink2)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bar .n{font-size:12px;color:var(--mute);grid-column:2/4;margin-top:-6px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;animation:pop .45s both}
+.prod h3{margin:0;font-size:17px}
+.prod .pl{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:13px;padding:4px 10px;border-radius:10px;background:#211e25;font-variant-numeric:tabular-nums}
+.chip.w{background:var(--pink);color:#0a0a0c;font-weight:800}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{font-size:13px;font-weight:800;color:var(--pink2);text-decoration:none;border:1px solid #3d2a37;border-radius:999px;padding:7px 12px;min-height:34px}
+.note{color:var(--mute);font-size:13px;margin:18px 4px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:#f8eaf2;color:#0a0a0c;border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;font-weight:800;transition:transform .35s cubic-bezier(.3,1.4,.5,1);z-index:9;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.toast button{background:var(--pink);border-radius:999px;padding:0 14px;height:36px;font-weight:800}
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--pink);pointer-events:none;z-index:10;animation:sp .7s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="blob"></div>
+  <h1>Кошик<span>.</span></h1>
+  <p class="sub" id="sub">Що купуємо сьогодні?</p>
+ </header>
+
+ <form class="composer" id="form">
+  <textarea id="txt" rows="1" placeholder="Напиши або натисни мікрофон…" aria-label="Що купити"></textarea>
+  <div class="btns">
+   <button type="button" class="mic" id="mic" aria-label="Говорити"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6.5-3.5a1 1 0 1 0-2 0 4.5 4.5 0 0 1-9 0 1 1 0 1 0-2 0 6.5 6.5 0 0 0 5.5 6.42V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.08a6.5 6.5 0 0 0 5.5-6.42Z"/></svg></button>
+   <button type="submit" class="add" aria-label="Додати"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+ </form>
+ <p class="live" id="live" hidden></p>
+ <p class="hint" id="hint">Наприклад: <q>купити моркву, можливо, і чай для сну, терміново</q></p>
+
+ <div class="tabs" id="tabs" role="tablist">
+  <div class="pill"></div>
+  <button role="tab" id="tList" aria-selected="true">Список</button>
+  <button role="tab" id="tCmp" aria-selected="false">Де дешевше</button>
+ </div>
+
+ <section id="vList"></section>
+ <section id="vCmp" hidden></section>
+</div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Повернути</button></div>
+
+<script>
+{
+/* ---------- довідник: орієнтовні ціни, zł (Biedronka, Lidl, Kaufland, Auchan, Carrefour, Dino) ---------- */
+const S=['Biedronka','Lidl','Kaufland','Auchan','Carrefour','Dino'];
+const C=[
+['морк|морков|marchew','Marchew 1 kg',[2.69,2.79,2.99,2.89,3.49,2.99]],
+['картопл|картоф|ziemniak','Ziemniaki 2 kg',[5.99,5.79,5.99,5.79,6.99,5.99]],
+['цибул|лук|cebul','Cebula 1 kg',[2.79,2.89,3.19,2.99,3.49,2.69]],
+['часник|чеснок|czosn','Czosnek 3 szt.',[3.49,3.29,3.69,3.49,3.99,3.79]],
+['помідор|томат|pomidor','Pomidory 1 kg',[9.99,9.49,10.99,9.99,11.99,10.49]],
+['огір|огурц|огурец|ogór','Ogórki 1 kg',[7.99,7.49,8.49,7.99,8.99,8.29]],
+['капуст|kapust','Kapusta biała 1 szt.',[4.49,3.99,4.49,4.29,4.99,4.49]],
+['буряк|свекл|burak','Buraki 1 kg',[2.99,2.79,3.19,2.99,3.49,2.99]],
+['перец|перець|papryk','Papryka czerwona 1 kg',[13.99,12.99,14.99,13.49,15.99,13.99]],
+['яблук|яблок|jabł','Jabłka 1 kg',[3.99,3.79,4.29,3.99,4.99,3.99]],
+['банан|banan','Banany 1 kg',[5.49,5.69,6.29,5.79,6.49,6.19]],
+['лимон|cytryn','Cytryny 1 kg',[8.99,7.99,8.99,8.49,9.99,8.99]],
+['апельсин|мандарин|pomarańcz|mandaryn','Pomarańcze 1 kg',[6.99,6.49,7.29,6.79,7.99,6.99]],
+['зелен|кріп|укроп|петруш|koperek|pietruszk','Natka / koperek pęczek',[2.49,2.29,2.69,2.49,2.99,2.49]],
+['молок|mlek','Mleko 2% 1 l',[3.49,3.59,3.79,3.69,3.99,3.79]],
+['кефір|кефир|kefir','Kefir 1 l',[4.99,4.79,5.29,4.99,5.49,5.19]],
+['йогурт|йогурт|jogurt','Jogurt naturalny 400 g',[3.29,3.19,3.49,3.29,3.69,3.39]],
+['сметан|śmietan','Śmietana 18% 400 g',[5.49,5.29,5.79,5.49,5.99,5.69]],
+['вершк|сливк','Śmietanka 30% 200 ml',[4.99,4.79,5.29,4.99,5.49,5.19]],
+['творог|сир кисл|кисломол|twaróg|twarog','Twaróg półtłusty 250 g',[4.49,4.29,4.79,4.49,4.99,4.69]],
+['сир|сыр|ser','Ser żółty gouda 150 g',[5.99,5.49,6.29,5.99,6.99,6.19]],
+['масло(?!\\s+(рос|сонях|олив))|masło','Masło 82% 200 g',[6.99,7.49,8.29,7.99,8.99,8.49]],
+['яйц|яєц|jaj','Jajka 10 szt.',[9.29,9.49,10.49,9.79,10.99,10.29]],
+['хліб|хлеб|chleb','Chleb pszenno-żytni 500 g',[4.49,4.29,4.79,4.49,4.99,3.99]],
+['булк|батон|bułk','Bułki 4 szt.',[2.99,2.79,3.19,2.99,3.49,2.99]],
+['гречк|kasza grycz','Kasza gryczana 400 g',[4.99,4.69,5.29,4.99,5.79,5.19]],
+['рис|ryż','Ryż długoziarnisty 1 kg',[5.99,5.49,6.29,5.79,6.99,6.19]],
+['макарон|паст|спагет|makaron','Makaron 500 g',[3.49,3.29,3.69,3.49,3.99,3.59]],
+['борошн|мук|mąk','Mąka pszenna 1 kg',[2.99,2.79,3.19,2.99,3.49,3.09]],
+['цукор|сахар|cukier','Cukier 1 kg',[3.99,3.79,4.19,3.99,4.49,4.09]],
+['сіль|соль|sól','Sól 1 kg',[1.99,1.89,2.19,1.99,2.49,2.09]],
+['олі|подсолн|масло рос|olej','Olej rzepakowy 1 l',[8.49,7.99,8.79,8.29,9.49,8.69]],
+['вівсян|овсян|płatki owsiane','Płatki owsiane 500 g',[3.49,3.29,3.69,3.49,3.99,3.59]],
+['курк|курин|кури|filet z kurczaka|kurczak','Filet z kurczaka 1 kg',[21.99,20.99,19.99,21.49,24.99,22.49]],
+['фарш|mielon','Mięso mielone 500 g',[13.99,12.99,14.49,13.49,15.49,13.99]],
+['свинин|wieprz','Schab wieprzowy 1 kg',[21.99,20.99,22.99,21.99,24.99,22.49]],
+['ковбас|колбас|сосиск|kiełbas|parów','Kiełbasa / parówki 400 g',[9.99,9.49,10.49,9.99,11.49,10.29]],
+['риб|лосос|łosoś|ryb','Łosoś filet 250 g',[17.99,16.99,18.99,17.49,19.99,18.49]],
+['чай для сну|чай на ніч|ромаш|мелис|herbata na sen|melis','Herbata ziołowa na sen 20 tor.',[4.79,4.99,5.99,5.49,6.49,5.79]],
+['чай|herbat','Herbata czarna 100 tor.',[11.99,10.99,12.49,11.79,13.49,12.29]],
+['кав|кофе|kaw','Kawa mielona 500 g',[24.99,22.99,25.99,21.99,27.99,25.49]],
+['мед|мёд|miód','Miód wielokwiatowy 400 g',[16.99,15.99,17.99,16.49,18.99,17.29]],
+['шоколад|czekolad','Czekolada mleczna 100 g',[4.29,3.99,4.49,4.19,4.79,4.39]],
+['печив|печень|ciastk','Ciastka 200 g',[4.99,4.69,5.29,4.99,5.69,5.19]],
+['вод|woda','Woda mineralna 6×1,5 l',[11.99,10.99,12.49,11.49,13.49,10.49]],
+['сік|сок|sok','Sok pomarańczowy 1 l',[5.99,5.49,6.29,5.79,6.79,6.19]],
+['туалетн|papier toal','Papier toaletowy 8 rolek',[14.99,13.99,15.49,12.99,16.99,15.29]],
+['шампун|szampon','Szampon 400 ml',[12.99,11.99,13.49,12.49,14.99,13.29]],
+['мил|mydł','Mydło w płynie 500 ml',[6.99,6.49,7.29,6.79,7.99,7.19]],
+['зубн|pasta do zęb','Pasta do zębów 75 ml',[7.99,7.49,6.99,7.79,8.99,8.29]],
+['порош|прання|proszek|kapsułki','Proszek do prania 1,3 kg',[19.99,18.99,20.99,19.49,22.99,20.49]],
+['посуд|fairy|płyn do nacz','Płyn do naczyń 900 ml',[7.99,7.49,8.29,7.79,8.99,8.29]],
+['корм|karma','Karma dla kota 85 g ×4',[7.99,7.49,8.49,7.99,8.99,8.29]]
+];
+const RX=C.map(([k,pl,p])=>({re:new RegExp('(^|[\\s«"])('+k+')','i'),pl,p}));
+const find=n=>{const t=' '+n.toLowerCase();let b=null,bi=1e9;for(const r of RX){const m=t.match(r.re);if(m&&m.index<bi){b=r;bi=m.index}}return b};
+const zl=v=>v.toFixed(2).replace('.',',')+' zł';
+
+/* ---------- розбір тексту / голосу ---------- */
+const NOTES=[
+ ['терміново','u'],['срочно','u','терміново'],['негайно','u'],['обов\'язково','u'],['обовязково','u','обов\'язково'],['pilnie','u'],['pilne','u'],
+ ['сьогодні','u'],['сегодня','u','сьогодні'],
+ ['якщо буде','m'],['якщо є','m'],['якщо знайду','m'],['можливо','m'],['может быть','m','можливо'],['може','m','можливо'],['może','m'],
+ ['по акції','n'],['на акції','n'],['на завтра','n'],['завтра','n'],['на вечір','n'],['на вихідні','n'],['для гостей','n']
+];
+const FILL=/^(ще\s+|також\s+)?(мені\s+|нам\s+)?(треба|потрібно|потрібна|потрібен|потрібні|необхідно|нужно|надо)?\s*(ще\s+)?(купити|купить|взяти|взять|kupić)?\s*(ще\s+)?/i;
+const NOM=w=>{ // моркву→морква, картоплю→картопля (лише перше слово)
+ const lw=w.toLowerCase();
+ if(lw.length>3&&/[бвгджзклмнпрстфхцчшщ]у$/.test(lw))return w.slice(0,-1)+'а';
+ if(lw.length>3&&/[лнр]ю$/.test(lw))return w.slice(0,-1)+'я';
+ if(lw.length>3&&/ію$/.test(lw))return w.slice(0,-1)+'я';
+ return w;
+};
+function parse(raw){
+ const parts=raw.replace(/[.;!?\n]+/g,',')
+  .split(/\s*,\s*|\s+(?:і|й|та|и|або|или|чи|oraz|albo)\s+(?=(?:ще\s+)?(?:купити|купить|взяти|kupić|треба|потрібно)(?:\s|$))|\s+(?=(?:купити|купить|kupić)(?:\s|$))/i);
+ const out=[];
+ for(let p of parts){
+  p=p.trim();if(!p)continue;
+  const notes=[];let u=false,m=false;
+  for(const [w,t,label] of NOTES){
+   const re=new RegExp('(^|\\s)'+w.replace(/'/g,"['’]?")+'(?=\\s|$)','i');
+   if(re.test(p)){p=p.replace(re,' ').trim();const l=label||w;if(!notes.includes(l))notes.push(l);if(t=='u')u=true;if(t=='m')m=true}
+  }
+  p=p.replace(/^(і|й|та|и|а|або|или|чи|albo)\s+/i,'').replace(FILL,'').replace(/[\s,]+$/,'').trim();
+  // якщо в шматку лишилися тільки позначки — чіпляємо їх до попереднього товару
+  if(!p||/^(або|или|чи|і|й|та|и|а|albo)$/i.test(p)){const last=out[out.length-1];if(last){last.notes.push(...notes.filter(n=>!last.notes.includes(n)));last.u||=u;last.m||=m}continue}
+  // "чай і мед" — розділяємо прості переліки
+  const sub=p.split(/\s+(?:і|й|та|и)\s+/i);
+  sub.forEach(s=>{const w=s.trim().split(/\s+/);for(let k=0;k<w.length&&!/^(для|з|із|зі|без|на|в|у|до|від|по|з-під|dla|z|bez|na|do)$/i.test(w[k]);k++)w[k]=NOM(w[k]);let n=w.join(' ');if(!n||/^(або|или|чи|і|й|та|и|а)$/i.test(n))return;n=n.charAt(0).toUpperCase()+n.slice(1);
+   out.push({name:n,notes:[...notes],u,m})});
+ }
+ return out;
+}
+
+/* ---------- стан ---------- */
+const KEY='koshyk.v1';
+let items=[];
+try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+if(!items.length&&!localStorage.getItem(KEY+'.seen')){
+ items=[{id:1,name:'Чай для сну',notes:['терміново'],u:true,m:false,done:false,t:Date.now()},
+        {id:2,name:'Морква',notes:['можливо'],u:false,m:true,done:false,t:Date.now()-1},
+        {id:3,name:'Молоко',notes:[],u:false,m:false,done:false,t:Date.now()-2},
+        {id:4,name:'Хліб',notes:[],u:false,m:false,done:true,t:Date.now()-3}];
+ try{localStorage.setItem(KEY+'.seen','1')}catch(e){}
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let view='list';
+
+const ICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const BAG='<svg class="bag" viewBox="0 0 100 100"><path d="M22 34h56l-5 52H27z" fill="#ff3d9a"/><path d="M36 38V28a14 14 0 0 1 28 0v10" fill="none" stroke="#ff8cc6" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="56" r="4" fill="#0a0a0c"/><circle cx="60" cy="56" r="4" fill="#0a0a0c"/><path d="M42 68q8 7 16 0" stroke="#0a0a0c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+
+function row(it){
+ const f=find(it.name);let best='';
+ if(f){const mi=Math.min(...f.p);best=`<span class="best">від <b>${zl(mi)}</b> · ${S[f.p.indexOf(mi)]}</span>`}
+ const tags=it.notes.map(n=>`<span class="tag ${it.u&&/термін|негайно|обов|pilnie|pilne|сьогодні/.test(n)?'u':''}">«${esc(n)}»</span>`).join('');
+ return `<li class="it ${it.done?'done':''} ${it.u&&!it.done?'urg':''} ${it.m?'maybe':''}" data-id="${it.id}">
+  <button class="chk" data-a="tog" aria-label="Куплено"><i>${ICK}</i></button>
+  <div><span class="nm">${esc(it.name)}</span>${tags||best?`<div class="meta">${tags}${best}</div>`:''}</div>
+  <button class="del" data-a="del" aria-label="Видалити">${IX}</button></li>`;
+}
+function renderList(){
+ const todo=items.filter(i=>!i.done).sort((a,b)=>(b.u-a.u)||(a.m-b.m)||(b.t-a.t));
+ const done=items.filter(i=>i.done);
+ const urg=todo.filter(i=>i.u).length;
+ $('sub').innerHTML=todo.length?`<b>${todo.length}</b> ${pl(todo.length,'покупка','покупки','покупок')}${urg?` · <b>${urg}</b> ${pl(urg,'термінова','термінові','термінових')}`:''}`:'Все куплено. Можна відпочивати.';
+ $('vList').innerHTML=(todo.length?`<ul>${todo.map(row).join('')}</ul>`:`<div class="empty">${BAG}<div>Список порожній — додай щось голосом або текстом</div></div>`)
+  +(done.length?`<div class="sec">Куплено · ${done.length}<button data-a="clear">Очистити</button></div><ul>${done.map(row).join('')}</ul>`:'');
+}
+function pl(n,a,b,c){const m=n%10,h=n%100;return m==1&&h!=11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c}
+
+function renderCmp(){
+ const todo=items.filter(i=>!i.done);
+ const known=todo.map(i=>({i,f:find(i.name)})).filter(x=>x.f),unknown=todo.filter(i=>!find(i.name));
+ if(!todo.length){$('vCmp').innerHTML=`<div class="empty">${BAG}<div>Додай продукти в список — і тут з'явиться, де їх купити дешевше</div></div>`;return}
+ let h='';
+ if(known.length){
+  const tot=S.map((s,k)=>known.reduce((a,x)=>a+x.f.p[k],0));
+  const mi=Math.min(...tot),mx=Math.max(...tot),wi=tot.indexOf(mi);
+  const mix=known.reduce((a,x)=>a+Math.min(...x.f.p),0);
+  h+=`<div class="hero"><small>Найвигідніше все разом</small><div class="big">${S[wi]}</div><p>≈ ${zl(mi)} за ${known.length} ${pl(known.length,'товар','товари','товарів')} · економія до ${zl(mx-mi)}</p>${mix<mi-0.3?`<p>Якщо розділити по магазинах — ≈ ${zl(mix)}</p>`:''}</div>
+  <div class="sec">Кошик у кожному магазині</div><div class="bars">${S.map((s,k)=>`<div class="bar ${k==wi?'win':''}"><span>${s}</span><span class="t"><i data-w="${(tot[k]/mx*100).toFixed(1)}"></i></span><span class="v">${zl(tot[k])}</span></div>`).join('')}</div>
+  <div class="sec">По кожному продукту</div><ul>${known.map(({i,f})=>{const m=Math.min(...f.p);
+   return `<li class="prod"><h3>${esc(i.name)}</h3><div class="pl">${esc(f.pl)}</div><div class="chips">${S.map((s,k)=>`<span class="chip ${f.p[k]==m?'w':''}">${s} ${zl(f.p[k])}</span>`).join('')}</div>${links(f.pl.replace(/\s[\d×,]+.*$/,''))}</li>`}).join('')}</ul>`;
+ }
+ if(unknown.length)h+=`<div class="sec">Немає в довіднику — перевір у газетках</div><ul>${unknown.map(i=>`<li class="prod"><h3>${esc(i.name)}</h3><div class="chips"></div>${links(i.name)}</li>`).join('')}</ul>`;
+ h+=`<p class="note">Ціни орієнтовні (середні звичайні ціни, без акцій) і можуть відрізнятися залежно від міста та тижня. Актуальні акції — за кнопками «Газетки» та «Lidl».</p>`;
+ $('vCmp').innerHTML=h;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%')));
+}
+function links(q){const e=encodeURIComponent(q);return `<div class="links">
+ <a href="https://www.google.com/search?q=${e}+cena+gazetka+promocja" target="_blank" rel="noopener">Газетки</a>
+ <a href="https://www.lidl.pl/q/search?q=${e}" target="_blank" rel="noopener">Lidl</a>
+ <a href="https://www.google.com/search?q=${e}+Biedronka+cena" target="_blank" rel="noopener">Biedronka</a>
+ <a href="https://www.google.com/search?q=${e}+Kaufland+cena" target="_blank" rel="noopener">Kaufland</a></div>`}
+
+function render(){view=='list'?renderList():renderCmp()}
+
+/* ---------- дії ---------- */
+let lastDel=null;
+function toast(msg,undo){$('tmsg').textContent=msg;$('undo').hidden=!undo;const t=$('toast');t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3500)}
+function burst(el){const r=el.getBoundingClientRect();for(let k=0;k<10;k++){const s=document.createElement('i');s.className='spark';const a=k/10*6.28,d=30+Math.random()*30;
+ s.style.left=r.left+r.width/2+'px';s.style.top=r.top+r.height/2+'px';s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');
+ if(k%2)s.style.background='#ff8cc6';document.body.appendChild(s);setTimeout(()=>s.remove(),750)}}
+function add(text,src){
+ const list=parse(text);if(!list.length)return;
+ const now=Date.now();
+ list.forEach((x,k)=>{const ex=items.find(i=>!i.done&&i.name.toLowerCase()==x.name.toLowerCase());if(ex){x.notes.forEach(n=>ex.notes.includes(n)||ex.notes.push(n));ex.u||=x.u;ex.m=ex.m&&x.m;ex.t=now}else items.push({id:now+k+Math.random(),...x,done:false,t:now-k})});
+ save();setView('list');burst(src||$('txt'));
+ toast(list.length==1?`Додано: ${list[0].name}`:`Додано ${list.length} ${pl(list.length,'продукт','продукти','продуктів')}`);
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('txt').value.trim();if(!v)return;add(v,document.querySelector('.add'));$('txt').value='';grow()});
+$('txt').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}});
+const grow=()=>{const t=$('txt');t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+$('txt').addEventListener('input',grow);
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,li=b.closest('li'),id=li&&+li.dataset.id,it=items.find(x=>x.id==id);
+ if(a=='tog'&&it){it.done=!it.done;li.classList.toggle('done',it.done);li.classList.remove('urg');if(it.done)burst(b);save();setTimeout(render,450)}
+ if(a=='del'&&it){lastDel=[it];li.classList.add('out');setTimeout(()=>{items=items.filter(x=>x!==it);save();render()},280);toast(`Видалено: ${it.name}`,true)}
+ if(a=='clear'){lastDel=items.filter(x=>x.done);items=items.filter(x=>!x.done);save();render();toast('Куплене прибрано',true)}
+});
+$('undo').addEventListener('click',()=>{if(lastDel){items.push(...lastDel);lastDel=null;save();render();$('toast').classList.remove('show')}});
+
+function setView(v){view=v;$('tabs').classList.toggle('r',v=='cmp');$('tList').setAttribute('aria-selected',v=='list');$('tCmp').setAttribute('aria-selected',v=='cmp');
+ $('vList').hidden=v!='list';$('vCmp').hidden=v!='cmp';render()}
+$('tList').onclick=()=>setView('list');$('tCmp').onclick=()=>setView('cmp');
+
+/* ---------- голос ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard='';
+$('mic').addEventListener('click',()=>{
+ if(rec){rec.stop();return}
+ if(!SR){$('txt').focus();toast('Натисни 🎤 на клавіатурі iPhone і говори');return}
+ try{
+  rec=new SR();rec.lang='uk-UA';rec.interimResults=true;rec.continuous=true;heard='';
+  rec.onresult=e=>{let fin='',tmp='';for(const r of e.results)(r.isFinal?(fin+=r[0].transcript+' '):(tmp+=r[0].transcript));heard=fin;$('live').hidden=false;$('live').textContent='«'+(fin+tmp).trim()+'»'};
+  rec.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){$('txt').focus();toast('Мікрофон недоступний — скористайся 🎤 на клавіатурі')}};
+  rec.onend=()=>{$('mic').classList.remove('on');const t=(heard||$('live').textContent.replace(/[«»]/g,'')).trim();$('live').hidden=true;rec=null;if(t)add(t,$('mic'))};
+  rec.start();$('mic').classList.add('on');$('live').hidden=false;$('live').textContent='Слухаю…';
+ }catch(err){rec=null;$('txt').focus();toast('Натисни 🎤 на клавіатурі iPhone і говори')}
+});
+
+render();
+if('serviceWorker' in navigator&&location.protocol=='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
